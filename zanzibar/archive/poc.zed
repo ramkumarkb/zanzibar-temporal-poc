@@ -1,0 +1,92 @@
+/** poc/user is a human application user supplied by the app identity provider. */
+definition poc/user {}
+
+/** poc/group is an application-managed group whose members can receive grants together. */
+definition poc/group {
+  /** member includes direct users and members of nested groups. */
+  relation member: poc/user | poc/group#member
+}
+
+/** poc/organization is the top-level tenant or account boundary. */
+definition poc/organization {
+  /** owner has full administrative control over the organization. */
+  relation owner: poc/user | poc/group#member
+
+  /** admin can administer organization resources without necessarily owning the tenant. */
+  relation admin: poc/user | poc/group#member
+
+  /** member can see organization-scoped resources that inherit organization visibility. */
+  relation member: poc/user | poc/group#member
+
+  /** administer controls organization settings and inherited administration. */
+  permission administer = owner + admin
+
+  /** manage_members controls membership and group assignment workflows. */
+  permission manage_members = administer
+
+  /** create_project controls who can create child projects. */
+  permission create_project = administer
+
+  /** view allows users to see organization-level resources. */
+  permission view = administer + member
+}
+
+/** poc/project is a work area owned by one organization. */
+definition poc/project {
+  /** parent links the project to exactly one organization in application data. */
+  relation parent: poc/organization
+
+  /** owner administers this project directly. */
+  relation owner: poc/user | poc/group#member
+
+  /** editor can mutate project content without administering access. */
+  relation editor: poc/user | poc/group#member
+
+  /** viewer can inspect project content without mutating it. */
+  relation viewer: poc/user | poc/group#member
+
+  /** administer is direct project ownership plus inherited organization administration. */
+  permission administer = owner + parent->administer
+
+  /** share controls grants on the project and its children. */
+  permission share = administer
+
+  /** edit controls project mutations. */
+  permission edit = administer + editor
+
+  /** view includes project editors, direct viewers, and organization-visible access. */
+  permission view = edit + viewer + parent->view
+
+  /** delete controls destructive project removal. */
+  permission delete = administer
+}
+
+/** poc/document is a protected leaf resource inside a project. */
+definition poc/document {
+  /** parent links the document to exactly one project in application data. */
+  relation parent: poc/project
+
+  /** owner administers this document directly. */
+  relation owner: poc/user | poc/group#member
+
+  /** editor can update document contents. */
+  relation editor: poc/user | poc/group#member
+
+  /** viewer can read the document but cannot mutate it. */
+  relation viewer: poc/user | poc/group#member
+
+  /** administer is direct document ownership plus inherited project administration. */
+  permission administer = owner + parent->administer
+
+  /** share controls grants on this document. */
+  permission share = administer + parent->share
+
+  /** edit controls document mutations. */
+  permission edit = administer + editor + parent->edit
+
+  /** view includes editors, direct viewers, and inherited project visibility. */
+  permission view = edit + viewer + parent->view
+
+  /** delete controls destructive document removal. */
+  permission delete = administer
+}

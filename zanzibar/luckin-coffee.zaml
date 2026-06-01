@@ -1,0 +1,32 @@
+schemaFile: ./sg-poc.zed
+
+relationships: |-
+  sgpoc/corporate:luckin-coffee#store_supervisor@sgpoc/user:luckin-supervisor
+  sgpoc/corporate:luckin-coffee#store_manager@sgpoc/user:luckin-store-manager
+  sgpoc/corporate:luckin-coffee#area_manager@sgpoc/user:luckin-area-manager
+  sgpoc/payment:luckin-payment-001#corporate@sgpoc/corporate:luckin-coffee
+  sgpoc/payment:luckin-payment-001#creator@sgpoc/user:luckin-supervisor
+  sgpoc/approval_decision:luckin-payment-001-decision#payment@sgpoc/payment:luckin-payment-001
+  sgpoc/approval_decision:luckin-payment-001-decision#actor@sgpoc/user:luckin-store-manager
+
+assertions:
+  assertTrue:
+    - "sgpoc/corporate:luckin-coffee#create_payment@sgpoc/user:luckin-supervisor"
+    - "sgpoc/corporate:luckin-coffee#approve_payment@sgpoc/user:luckin-store-manager"
+    - "sgpoc/corporate:luckin-coffee#reject_payment@sgpoc/user:luckin-store-manager"
+    - "sgpoc/payment:luckin-payment-001#view@sgpoc/user:luckin-supervisor"
+    - "sgpoc/payment:luckin-payment-001#view@sgpoc/user:luckin-store-manager"
+    - "sgpoc/payment:luckin-payment-001#view@sgpoc/user:luckin-area-manager"
+    - "sgpoc/approval_decision:luckin-payment-001-decision#view@sgpoc/user:luckin-supervisor"
+    - "sgpoc/approval_decision:luckin-payment-001-decision#view@sgpoc/user:luckin-store-manager"
+    - "sgpoc/approval_decision:luckin-payment-001-decision#view@sgpoc/user:luckin-area-manager"
+
+  assertFalse:
+    - "sgpoc/corporate:luckin-coffee#create_payment@sgpoc/user:luckin-store-manager"
+    - "sgpoc/corporate:luckin-coffee#create_payment@sgpoc/user:luckin-area-manager"
+    - "sgpoc/payment:luckin-payment-001#approve@sgpoc/user:luckin-supervisor"
+    - "sgpoc/payment:luckin-payment-001#reject@sgpoc/user:luckin-supervisor"
+    - "sgpoc/payment:luckin-payment-001#approve@sgpoc/user:luckin-area-manager"
+    - "sgpoc/payment:luckin-payment-001#reject@sgpoc/user:luckin-area-manager"
+    - "sgpoc/payment:luckin-payment-001#view@sgpoc/user:unknown-user"
+    - "sgpoc/approval_decision:luckin-payment-001-decision#view@sgpoc/user:unknown-user"

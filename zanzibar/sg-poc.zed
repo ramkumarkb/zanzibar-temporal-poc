@@ -1,0 +1,65 @@
+/** sgpoc/user is a human application user supplied by the app identity provider. */
+definition sgpoc/user {}
+
+/** sgpoc/corporate is the tenant boundary for a corporate customer such as KOI-Tea or Luckin-Coffee. */
+definition sgpoc/corporate {
+  /** store_supervisor can create supplier payments for this corporate. */
+  relation store_supervisor: sgpoc/user
+
+  /** store_manager can approve or reject supplier payments for this corporate. */
+  relation store_manager: sgpoc/user
+
+  /** area_manager can view supplier payments and their approval decisions for this corporate. */
+  relation area_manager: sgpoc/user
+
+  /** create_payment controls creating new supplier payment requests. */
+  permission create_payment = store_supervisor
+
+  /** approve_payment controls approving supplier payment requests. */
+  permission approve_payment = store_manager
+
+  /** reject_payment controls rejecting supplier payment requests. */
+  permission reject_payment = store_manager
+
+  /** view_payment controls read access to supplier payment requests across this corporate. */
+  permission view_payment = area_manager
+
+  /** view_approval_decision controls read access to approval or rejection outcomes across this corporate. */
+  permission view_approval_decision = area_manager
+}
+
+/** sgpoc/payment is a supplier payment request owned by exactly one corporate in application data. */
+definition sgpoc/payment {
+  /** corporate links the payment request to its corporate tenant. */
+  relation corporate: sgpoc/corporate
+
+  /** creator is the user who created this payment request. */
+  relation creator: sgpoc/user
+
+  /** create is checked against the corporate before creating a payment request. */
+  permission create = corporate->create_payment
+
+  /** approve controls approving this payment request. */
+  permission approve = corporate->approve_payment
+
+  /** reject controls rejecting this payment request. */
+  permission reject = corporate->reject_payment
+
+  /** view allows the creator, approvers, rejectors, and area managers to inspect this payment request. */
+  permission view = creator + approve + reject + corporate->view_payment
+
+  /** view_approval_decision allows users who can inspect approval outcomes for this payment. */
+  permission view_approval_decision = creator + approve + reject + corporate->view_approval_decision
+}
+
+/** sgpoc/approval_decision records the approval or rejection outcome for a supplier payment request. */
+definition sgpoc/approval_decision {
+  /** payment links the decision record to exactly one supplier payment request. */
+  relation payment: sgpoc/payment
+
+  /** actor is the store manager who approved or rejected the payment request. */
+  relation actor: sgpoc/user
+
+  /** view controls read access to this approval or rejection outcome. */
+  permission view = actor + payment->view_approval_decision
+}

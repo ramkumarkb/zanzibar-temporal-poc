@@ -1,0 +1,32 @@
+schemaFile: ./sg-poc.zed
+
+relationships: |-
+  sgpoc/corporate:koi-tea#store_supervisor@sgpoc/user:koi-supervisor
+  sgpoc/corporate:koi-tea#store_manager@sgpoc/user:koi-store-manager
+  sgpoc/corporate:koi-tea#area_manager@sgpoc/user:koi-area-manager
+  sgpoc/payment:koi-payment-001#corporate@sgpoc/corporate:koi-tea
+  sgpoc/payment:koi-payment-001#creator@sgpoc/user:koi-supervisor
+  sgpoc/approval_decision:koi-payment-001-decision#payment@sgpoc/payment:koi-payment-001
+  sgpoc/approval_decision:koi-payment-001-decision#actor@sgpoc/user:koi-store-manager
+
+assertions:
+  assertTrue:
+    - "sgpoc/corporate:koi-tea#create_payment@sgpoc/user:koi-supervisor"
+    - "sgpoc/corporate:koi-tea#approve_payment@sgpoc/user:koi-store-manager"
+    - "sgpoc/corporate:koi-tea#reject_payment@sgpoc/user:koi-store-manager"
+    - "sgpoc/payment:koi-payment-001#view@sgpoc/user:koi-supervisor"
+    - "sgpoc/payment:koi-payment-001#view@sgpoc/user:koi-store-manager"
+    - "sgpoc/payment:koi-payment-001#view@sgpoc/user:koi-area-manager"
+    - "sgpoc/approval_decision:koi-payment-001-decision#view@sgpoc/user:koi-supervisor"
+    - "sgpoc/approval_decision:koi-payment-001-decision#view@sgpoc/user:koi-store-manager"
+    - "sgpoc/approval_decision:koi-payment-001-decision#view@sgpoc/user:koi-area-manager"
+
+  assertFalse:
+    - "sgpoc/corporate:koi-tea#create_payment@sgpoc/user:koi-store-manager"
+    - "sgpoc/corporate:koi-tea#create_payment@sgpoc/user:koi-area-manager"
+    - "sgpoc/payment:koi-payment-001#approve@sgpoc/user:koi-supervisor"
+    - "sgpoc/payment:koi-payment-001#reject@sgpoc/user:koi-supervisor"
+    - "sgpoc/payment:koi-payment-001#approve@sgpoc/user:koi-area-manager"
+    - "sgpoc/payment:koi-payment-001#reject@sgpoc/user:koi-area-manager"
+    - "sgpoc/payment:koi-payment-001#view@sgpoc/user:unknown-user"
+    - "sgpoc/approval_decision:koi-payment-001-decision#view@sgpoc/user:unknown-user"

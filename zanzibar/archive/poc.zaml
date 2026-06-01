@@ -1,0 +1,24 @@
+schemaFile: ./schema/poc.zed
+
+relationships: |-
+  poc/group:eng#member@poc/user:bob
+  poc/organization:acme#owner@poc/user:alice
+  poc/organization:acme#member@poc/group:eng#member
+  poc/project:payments#parent@poc/organization:acme
+  poc/project:payments#editor@poc/user:carol
+  poc/document:runbook#parent@poc/project:payments
+  poc/document:runbook#viewer@poc/user:dave
+
+assertTrue:
+  - "poc/organization:acme#administer@poc/user:alice"
+  - "poc/project:payments#view@poc/user:alice"
+  - "poc/project:payments#view@poc/user:bob"
+  - "poc/document:runbook#edit@poc/user:alice"
+  - "poc/document:runbook#edit@poc/user:carol"
+  - "poc/document:runbook#view@poc/user:dave"
+
+assertFalse:
+  - "poc/organization:acme#administer@poc/user:bob"
+  - "poc/project:payments#edit@poc/user:bob"
+  - "poc/document:runbook#edit@poc/user:dave"
+  - "poc/document:runbook#view@poc/user:erin"
